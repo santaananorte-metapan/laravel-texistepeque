@@ -1,0 +1,102 @@
+/* Ajustes visuales del sistema sobre AdminLTE */
+
+.brand-link .brand-image { max-height: 34px; margin-top: -3px; }
+.content-header h1 { font-size: 1.5rem; }
+.card-title { font-weight: 600; }
+
+/* Tablas */
+table.dataTable td { vertical-align: middle; }
+table.dataTable td .btn-xs { margin: 1px 0; }
+.sr-filtros .form-group { margin-bottom: .5rem; }
+.sr-resumen:empty { display: none; }
+
+/* Modales encimados (p. ej. registro rápido de contribuyente sobre otro modal) */
+.modal { overflow-y: auto; }
+.modal-backdrop + .modal-backdrop { z-index: 1055; }
+#modal-contribuyente-rapido { z-index: 1060; }
+
+/* Repeater de líneas */
+.sr-repeater table td { padding: .25rem; vertical-align: middle; }
+.sr-repeater .form-control { font-size: .85rem; }
+.sr-repeater .select2-container { min-width: 180px; }
+
+/* Select2 con tema Bootstrap 4 dentro de input-group */
+.input-group > .select2-container--bootstrap4 { flex: 1 1 auto; width: 1% !important; }
+.input-group > .select2-container--bootstrap4 .select2-selection { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+
+/* Totales */
+.sr-totales { margin-left: auto; max-width: 26rem; }
+.sr-totales div { display: flex; justify-content: space-between; padding: .3rem 0; border-bottom: 1px dashed #ccc; }
+.sr-totales .sr-total { font-size: 1.15rem; border-bottom: none; border-top: 2px solid #343a40; margin-top: .25rem; padding-top: .5rem; }
+
+.main-footer { font-size: .85rem; }
+
+.navbar .sr-usuario { cursor: default; }
+
+/* Menú izquierdo: fondo blanco y letra gris */
+.main-sidebar.sidebar-light-primary { background: #fff; }
+.sidebar-light-primary .nav-sidebar .nav-link { color: #5f6368; }
+.sidebar-light-primary .nav-sidebar .nav-link .nav-icon { color: #80868b; }
+.sidebar-light-primary .nav-sidebar .nav-link:hover { background: #f1f3f4; color: #3c4043; }
+.sidebar-light-primary .nav-sidebar > .nav-item > .nav-link.active,
+.sidebar-light-primary .nav-sidebar .nav-treeview .nav-link.active { background: #e8eaf6; color: #3f51b5; box-shadow: none; }
+.sidebar-light-primary .nav-sidebar .nav-link.active .nav-icon { color: #3f51b5; }
+.sidebar-light-primary .nav-sidebar .menu-open > .nav-link { background: #f1f3f4; color: #3c4043; }
+.sidebar-light-primary .nav-header { color: #9aa0a6; font-weight: 600; font-size: .75rem; letter-spacing: .05em; }
+
+/* Inicio: bienvenida y bloques de colores */
+.sr-bienvenida { background: #fff; padding: 1rem 1.25rem; border-radius: .25rem; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+.sr-bienvenida h1 { font-size: 1.25rem; margin: 0 0 .25rem; color: #333; }
+.sr-bienvenida span { font-size: .8rem; font-weight: 600; text-transform: uppercase; color: #444; }
+.sr-bloque { display: block; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.12); margin-bottom: 1.25rem; text-decoration: none !important; transition: box-shadow .2s, transform .2s; }
+a.sr-bloque[href]:hover { box-shadow: 0 6px 16px rgba(0,0,0,.18); transform: translateY(-2px); }
+.sr-bloque-cuerpo { display: flex; justify-content: space-between; align-items: flex-start; padding: 1.25rem 1.4rem 1.6rem; }
+.sr-bloque-valor { font-size: 1.35rem; font-weight: 600; line-height: 1.2; }
+.sr-bloque-titulo { color: #555; font-size: .95rem; margin-top: .45rem; }
+.sr-bloque-icono { font-size: 2.3rem; color: #333; }
+.sr-bloque-pie { display: flex; justify-content: space-between; align-items: center; color: #fff; padding: .55rem 1.4rem; font-size: .78rem; font-weight: 600; }
+.sr-bloque-pie i { font-size: 1rem; }
+.sr-azul .sr-bloque-valor { color: #3f51b5; }   .sr-azul .sr-bloque-pie { background: #3f51b5; }
+.sr-verde .sr-bloque-valor { color: #4caf50; }  .sr-verde .sr-bloque-pie { background: #4caf50; }
+.sr-celeste .sr-bloque-valor { color: #2196f3; } .sr-celeste .sr-bloque-pie { background: #2196f3; }
+.sr-rosa .sr-bloque-valor { color: #e91e63; }   .sr-rosa .sr-bloque-pie { background: #e91e63; }
+.sr-naranja .sr-bloque-valor { color: #ff9800; } .sr-naranja .sr-bloque-pie { background: #ff9800; }
+
+/* Menú izquierdo: texto un poco más grande */
+.main-sidebar .nav-sidebar .nav-link { font-size: .95rem; padding-top: .5rem; padding-bottom: .5rem; }
+.main-sidebar .nav-sidebar .nav-link .nav-icon { font-size: 1rem; }
+.main-sidebar .nav-sidebar .nav-treeview .nav-link { font-size: .9rem; }
+.main-sidebar .nav-header { font-size: .8rem !important; }
+/* Menús principales con la letra del sistema anterior: Roboto 500, mayúsculas (los submenús quedan normales) */
+@font-face {
+    font-family: 'Roboto';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('../fonts/roboto/roboto-latin.woff2') format('woff2');
+}
+.main-sidebar .nav-sidebar > .nav-item > .nav-link p {
+    font-family: 'Roboto', 'Segoe UI', Arial, sans-serif;
+    font-weight: 500;
+    font-size: .82rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: #333;
+}
+
+/* Tarjetas de cobros municipales (Recibo de ingresos) */
+.sr-cobro .sr-bloque-cuerpo { min-height: 106px; }
+.sr-cobro-nombre { color: #3f51b5; text-transform: uppercase; font-size: .95rem; line-height: 1.15; margin-top: .45rem; max-width: 15rem; }
+.sr-cobro .sr-bloque-icono { color: #3f51b5; }
+.sr-cobro .sr-bloque-pie { min-height: 2.1rem; }
+
+/* Formularios con línea inferior (Anular ingreso, Cortes realizados) */
+.sr-material { border-radius: 0; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.sr-material .card-header { background: #fff; }
+.sr-material .card-title { text-transform: uppercase; font-size: .85rem; font-weight: 600; letter-spacing: .05em; color: #333; }
+.sr-material .col-form-label { color: #555; }
+.sr-material .form-control { border: 0; border-bottom: 1px solid #d2d2d2; border-radius: 0; box-shadow: none; padding-left: 0; background: transparent; }
+.sr-material .form-control:focus { border-bottom: 2px solid #3f51b5; }
+.sr-material .form-control.is-invalid { border-bottom-color: #dc3545; background-image: none; }
+.sr-material .btn-primary { background: #3f51b5; border-color: #3f51b5; border-radius: 2px; }
+.sr-material .btn-primary:hover { background: #3949a3; }
