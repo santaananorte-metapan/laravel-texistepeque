@@ -1,4 +1,4 @@
-{{-- Correo de recuperación de contraseña, con los mismos logos del inicio de sesión (incrustados en el correo). --}}
+{{-- Correo de recuperación de contraseña, con el mismo logo del inicio de sesión (incrustado en el correo). --}}
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -11,18 +11,10 @@
     <tr>
         <td align="center">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px; background:#ffffff; border-radius:12px; overflow:hidden;">
-                {{-- Logos (fondo oscuro como en el inicio de sesión) --}}
+                {{-- Logo (fondo oscuro como en el inicio de sesión) --}}
                 <tr>
                     <td align="center" style="background:#1c2333; padding:26px 16px 18px;">
-                        <table role="presentation" cellpadding="0" cellspacing="0">
-                            <tr>
-                                <td style="padding:0 18px; border-right:1px solid #4b5563;">
-                                    <img src="{{ $message->embed(resource_path('images/correo/santa-ana-norte.png')) }}" alt="Alcaldía Municipal de Santa Ana Norte" height="110" style="display:block; height:110px; width:auto; border:0;">
-                                </td>
-                                <td style="padding:0 18px;">
-                                </td>
-                            </tr>
-                        </table>
+                        <img src="{{ $message->embed(resource_path('images/correo/santa-ana-norte.png')) }}" alt="Alcaldía Municipal de Santa Ana Norte" height="110" style="display:block; margin:0 auto; height:110px; width:auto; border:0;">
                         <p style="margin:14px 0 0; color:#cbd5e1; font-size:14px;">Sistema Municipal · Distrito de Texistepeque</p>
                     </td>
                 </tr>
