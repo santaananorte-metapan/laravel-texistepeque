@@ -12,6 +12,9 @@ use Illuminate\Support\Facades\Schema;
  * Importa los datos del sistema FoxPro de Texistepeque (carpeta ALCALDIA) a la base del sistema web.
  *   FACTURAR\ → sistema I (Inmuebles)      FACTUEMP\ → sistema E (Empresas)
  * Tablas: GENER, TABLAS, CODIF, TARIFA, CONTR, PROPIE, FACTU, HISTO (pagados) y DIARI_F (pendientes).
+ *
+ * HISTO solo guarda los pagos del año en curso: al cerrar el año, FoxPro deja una copia de la carpeta
+ * (FAIN2025\ para inmuebles, FAEM2025\ para empresas). De esas copias se importan los pagos de su HISTO.
  */
 class ImportarTexis extends Command
 {
@@ -22,6 +25,9 @@ class ImportarTexis extends Command
     protected $description = 'Importa contribuyentes, inmuebles, empresas, tributos y cuenta corriente desde los DBF de FoxPro';
 
     protected const CARPETAS = [Sistema::INMUEBLES => 'FACTURAR', Sistema::EMPRESAS => 'FACTUEMP'];
+
+    /** Prefijo de las copias de cierre anual (FAIN2025, FAEM2025, ...). */
+    protected const CIERRES = [Sistema::INMUEBLES => 'FAIN', Sistema::EMPRESAS => 'FAEM'];
 
     protected const TABLAS = ['traspasos', 'traslados', 'bases_imponibles', 'codigos_empresa', 'cargos', 'recibos', 'cobros', 'inmuebles', 'contribuyentes', 'tarifas_variables', 'tributos', 'tablas', 'parametros'];
 
@@ -69,13 +75,18 @@ class ImportarTexis extends Command
             $this->info("== {$carpeta} (".Sistema::nombre($sistema).')');
             $this->contribuyentes = $this->inmuebles = $this->tributos = [];
 
-            DB::transaction(function () use ($dir, $sistema) {
+            $cierres = $this->cierres($ruta, $sistema);
+
+            DB::transaction(function () use ($dir, $sistema, $cierres) {
                 $this->parametros($dir, $sistema);
                 $this->tablas($dir, $sistema);
                 $this->tributos($dir, $sistema);
                 $this->contribuyentesDe($dir, $sistema);
                 $this->inmueblesDe($dir, $sistema);
                 $this->cobros($dir, $sistema);
+                foreach ($cierres as $anio => $dirCierre) {
+                    $this->historial($dirCierre, $sistema, $anio);
+                }
                 $this->historial($dir, $sistema);
                 $this->pendientes($dir, $sistema);
             });
@@ -257,12 +268,39 @@ class ImportarTexis extends Command
 
     // ---------------------------------------------------------------- cuenta corriente
 
-    /** HISTO: líneas pagadas; se agrupan en recibos por número (DINREM) y contribuyente. */
-    protected function historial(string $dir, string $s): void
+    /**
+     * Copias de cierre anual del sistema: año => carpeta, de la más antigua a la más reciente.
+     * Solo cuentan las de años anteriores al de la carpeta actual y que traen HISTO.DBF.
+     *
+     * @return array<int, string>
+     */
+    protected function cierres(string $ruta, string $s): array
+    {
+        $anio = (int) substr((string) ((iterator_to_array((new Dbf($ruta.DIRECTORY_SEPARATOR.self::CARPETAS[$s].DIRECTORY_SEPARATOR.'GENER.DBF'))->filas())[0] ?? [])['GEPFAC'] ?? now()->format('Ym')), 0, 4);
+        $cierres = [];
+        foreach (glob($ruta.DIRECTORY_SEPARATOR.self::CIERRES[$s].'[0-9][0-9][0-9][0-9]', GLOB_ONLYDIR) ?: [] as $carpeta) {
+            $a = (int) substr(basename($carpeta), -4);
+            if ($a < $anio && is_file($carpeta.DIRECTORY_SEPARATOR.'HISTO.DBF')) {
+                $cierres[$a] = $carpeta.DIRECTORY_SEPARATOR;
+            }
+        }
+        ksort($cierres);
+
+        return $cierres;
+    }
+
+    /**
+     * HISTO: líneas pagadas; se agrupan en recibos por número (DINREM) y contribuyente.
+     * $anio: copia de cierre de ese año; solo se toman los pagos de ese año (los demás ya están en otra carpeta).
+     */
+    protected function historial(string $dir, string $s, ?int $anio = null): void
     {
         $recibos = [];
         foreach ((new Dbf($dir.'HISTO.DBF'))->filas() as $r) {
             if (! $r['NCONTR'] || ! $r['DIFECH']) {
+                continue;
+            }
+            if ($anio !== null && (int) substr($r['DIFECH'], 0, 4) !== $anio) {
                 continue;
             }
             $k = ($r['DINREM'] ?? 0).'|'.$r['NCONTR'];
@@ -299,7 +337,7 @@ class ImportarTexis extends Command
         if ($lineas) {
             DB::table('cargos')->insert($lineas);
         }
-        $this->line('  Recibos pagados (HISTO): '.count($recibos));
+        $this->line('  Recibos pagados (HISTO'.($anio ? ' '.$anio : '').'): '.count($recibos));
     }
 
     /** DIARI_F: cargos emitidos. DIAPLI = "A" ya fueron aplicados; el resto está pendiente de pago. */

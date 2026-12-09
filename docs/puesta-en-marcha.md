@@ -26,9 +26,12 @@ Los datos no se siembran: se importan de los archivos DBF de la carpeta `ALCALDI
 
 | Comando | Qué importa |
 |---|---|
-| `php artisan texis:importar` | De `FACTURAR\` (Inmuebles) y `FACTUEMP\` (Empresas): contribuyentes, inmuebles, empresas, tributos, tarifas, tablas, cobros y cuenta corriente (cargos pagados y pendientes) |
+| `php artisan texis:importar` | De `FACTURAR\` (Inmuebles) y `FACTUEMP\` (Empresas): contribuyentes, inmuebles, empresas, tributos, tarifas, tablas, cobros y cuenta corriente (cargos pagados y pendientes). De `FAIN2025\` y `FAEM2025\`: los recibos pagados en 2025 |
 | `php artisan texis:importar-empresas` | Registro de empresas urbano y rural: datos del negocio, base imponible, traspasos, traslados y códigos |
+| `php artisan texis:importar-cierres` | Solo agrega los recibos pagados de los cierres anuales (`FAIN2025\`, `FAEM2025\`, ...) a una base ya importada, sin borrar nada. Omite los años que ya tienen recibos del sistema anterior |
 | `php artisan texis:corregir-adelantados` | Completa el monto de los meses pagados por adelantado que llegaron en cero. Sin `--aplicar` solo muestra lo que cambiaría |
+
+`HISTO.DBF` solo guarda los pagos del año en curso. Al cerrar el año, FoxPro deja una copia de la carpeta: `FAIN2025\` (inmuebles) y `FAEM2025\` (empresas). `texis:importar` busca esas copias (`FAIN` / `FAEM` + año) y, de cada una anterior al año actual, importa los recibos pagados en ese año. Cuando exista el cierre de 2026 (`FAIN2026\`, `FAEM2026\`), se tomará igual; en una base que ya está en uso, agréguelo con `texis:importar-cierres`.
 
 `--fresco` borra lo ya importado antes de volver a importar. Úselo solo antes de empezar a trabajar en el sistema nuevo: después borraría lo registrado aquí.
 

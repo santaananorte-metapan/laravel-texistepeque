@@ -4,7 +4,7 @@
 
 return [
     // Carpeta ALCALDIA con FACTURAR\ y FACTUEMP\ (para php artisan texis:importar)
-    'datos' => env('TEXIS_DATOS', 'C:\Users\Tatan\Desktop\TEXISDATOS\ALCALDIA'),
+    'datos' => env('TEXIS_DATOS', 'C:\Users\Tatan\SISTEMAS\TEXISTEPEQUE\TEXISDATOS\ALCALDIA'),
 
     'institucion' => 'ALCALDÍA MUNICIPAL DE SANTA ANA NORTE',
     'distrito' => 'DISTRITO DE TEXISTEPEQUE',
