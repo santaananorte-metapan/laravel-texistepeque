@@ -93,6 +93,7 @@ Route::middleware(['auth', 'activo'])->prefix('admin')->name('admin.')->group(fu
     Route::middleware('permission:consultas.estado_cuenta|movimientos.abonos')->controller(CuentaController::class)->group(function () {
         Route::get('cuenta', 'index')->name('cuenta.index');
         Route::get('cuenta/inmuebles', 'inmuebles');
+        Route::get('cuenta/expediente', 'expediente');
         Route::post('cuenta/calcular', 'calcular');
         Route::post('cuenta/abonar', 'abonar');
     });
@@ -121,6 +122,7 @@ Route::middleware(['auth', 'activo'])->prefix('admin')->name('admin.')->group(fu
 Route::middleware(['auth', 'activo'])->prefix('pdf')->name('pdf.')->controller(PdfController::class)->group(function () {
     Route::get('recibo/{recibo}', 'recibo')->name('recibo');
     Route::get('estado-cuenta', 'estadoCuenta')->name('estado-cuenta');
+    Route::get('mandamiento', 'mandamiento')->name('mandamiento');
     Route::get('avisos', 'avisos')->name('avisos');
     Route::get('informe/{informe}', 'informe')->name('informe');
     Route::get('ficha-empresa', 'fichaEmpresa')->name('ficha-empresa');

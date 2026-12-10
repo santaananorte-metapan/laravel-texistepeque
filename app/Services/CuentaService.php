@@ -7,6 +7,7 @@ use App\Models\Contribuyente;
 use App\Models\Inmueble;
 use App\Models\Parametro;
 use App\Models\Recibo;
+use App\Support\Sistema;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
@@ -34,10 +35,15 @@ class CuentaService
         return $this->calculadora->calcular($this->pendientes($c, $inmuebleId, $hasta), Parametro::de($c->sistema), $fechaPago);
     }
 
-    public static function siguienteRecibo(string $sistema): int
+    /**
+     * Inmuebles y empresas comparten un solo talonario (en FoxPro el número se digita en la misma pantalla para los dos
+     * y en el historial las series van intercaladas): el siguiente es el número del último recibo emitido en cualquiera de los dos + 1.
+     * No se usa el máximo porque el historial trae series de talonarios viejos (p. ej. 822017–907500 en 2025) y números
+     * fuera de serie (166556, 111207359) que harían saltar la numeración.
+     */
+    public static function siguienteRecibo(): int
     {
-        // El talonario es de 6 dígitos; en el historial hay unos pocos números fuera de serie (p. ej. 111207359)
-        return (int) Recibo::where('sistema', $sistema)->where('numero', '<', 1000000)->max('numero') + 1;
+        return (int) Recibo::where('numero', '<', 1000000)->orderByDesc('fecha')->orderByDesc('numero')->value('numero') + 1;
     }
 
     /** Registra el pago de los cargos pendientes seleccionados y devuelve el recibo. */
@@ -49,9 +55,10 @@ class CuentaService
             if (! $calc['lineas']) {
                 throw new RuntimeException('No hay cargos pendientes para cobrar en la selección.');
             }
-            $numero ??= self::siguienteRecibo($c->sistema);
-            if (Recibo::where('sistema', $c->sistema)->where('numero', $numero)->where('estado', 'aplicado')->exists()) {
-                throw new RuntimeException("El recibo No. {$numero} ya existe.");
+            $numero ??= self::siguienteRecibo();
+            $existe = Recibo::where('numero', $numero)->where('estado', 'aplicado')->value('sistema');
+            if ($existe) {
+                throw new RuntimeException("El recibo No. {$numero} ya existe en ".mb_strtolower(Sistema::nombre($existe)).'.');
             }
 
             $recibo = Recibo::create([
@@ -124,8 +131,9 @@ class CuentaService
             if ($cargos->count() !== count($ids) || $ocupados->isNotEmpty()) {
                 throw new RuntimeException('Algunos cargos del recibo ya se pagaron con otro recibo o se anularon: no se puede revertir.');
             }
-            if (Recibo::where('sistema', $r->sistema)->where('numero', $r->numero)->where('estado', 'aplicado')->whereKeyNot($r->id)->exists()) {
-                throw new RuntimeException("El número de recibo {$r->numero} ya se usó en otro recibo aplicado.");
+            $otro = Recibo::where('numero', $r->numero)->where('estado', 'aplicado')->whereKeyNot($r->id)->value('sistema');
+            if ($otro) {
+                throw new RuntimeException("El número de recibo {$r->numero} ya se usó en otro recibo aplicado de ".mb_strtolower(Sistema::nombre($otro)).'.');
             }
             foreach ($r->detalle_anulado as $d) {
                 $cargos[$d['id']]->update(['estado' => 'pagado', 'recibo_id' => $r->id, 'interes' => $d['interes'], 'multa' => $d['multa'], 'fecha' => $d['fecha'] ?? $r->fecha]);

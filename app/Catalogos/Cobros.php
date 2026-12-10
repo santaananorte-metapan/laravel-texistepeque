@@ -14,7 +14,8 @@ use Illuminate\Validation\Rule;
 class Cobros extends Catalogo
 {
     public string $titulo = 'Cobros';
-    public string $singular = 'cobro';
+    // En la ficha el cobro se hace con todos los servicios a la vez (pantalla de cobro); aquí solo se agrega o edita un servicio del inmueble
+    public string $singular = 'servicio';
     public string|array $permiso = 'maestros.cobros';
     public string $modelo = Cobro::class;
     public array $buscar = ['tributo.nombre', 'tributo.codigo'];

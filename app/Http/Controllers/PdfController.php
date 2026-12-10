@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Cargo;
+use App\Models\Cobro;
 use App\Models\Contribuyente;
 use App\Models\Inmueble;
 use App\Models\Parametro;
@@ -56,6 +57,40 @@ class PdfController extends Controller
             'inmuebles' => Inmueble::where('contribuyente_id', $c->id)->get(),
             'tituloDoc' => 'ESTADO DE CUENTA — '.mb_strtoupper(Sistema::nombre()),
         ], 'estado-cuenta-'.$c->codigo);
+    }
+
+    /**
+     * Mandamiento de pago del expediente (Cta. Cte.): todos los servicios del inmueble/empresa con su periodo de cobro,
+     * separados en años anteriores y año en curso, más fiestas (FCODFIESTA), interés (GECOIN) y multa (GECOMU).
+     */
+    public function mandamiento(Request $request, CuentaService $cuentas)
+    {
+        abort_unless($request->user()->canAny(['consultas.estado_cuenta', 'movimientos.abonos']), 403);
+        $c = Contribuyente::delSistema()->findOrFail($request->integer('contribuyente'));
+        $inm = $request->integer('inmueble') ? Inmueble::where('contribuyente_id', $c->id)->findOrFail($request->integer('inmueble')) : null;
+        $fecha = Carbon::parse($request->input('fecha', today()));
+        $hasta = $request->filled('hasta') ? Carbon::createFromFormat('Y-m', $request->input('hasta'))->endOfMonth() : null;
+        $calc = $cuentas->calcular($c, $inm?->id, $hasta, $fecha);
+        $lineas = collect($calc['lineas']);
+        $bloque = fn ($ls) => $ls->groupBy(fn ($l) => $l['cargo']->inmueble_id.'|'.$l['cargo']->tributo_id)->map(fn ($g) => [
+            'inmueble' => $g->first()['cargo']->inmueble,
+            'tributo' => $g->first()['cargo']->tributo,
+            'base' => (float) optional(Cobro::where('inmueble_id', $g->first()['cargo']->inmueble_id)->where('tributo_id', $g->first()['cargo']->tributo_id)->first())->base,
+            'desde' => $g->min(fn ($l) => $l['cargo']->fecha_tributo),
+            'hasta' => $g->max(fn ($l) => $l['cargo']->fecha_tributo),
+            'meses' => $g->count(),
+            'monto' => round($g->sum('monto'), 2),
+        ])->sortBy(fn ($x) => $x['inmueble']?->id.'|'.$x['tributo']?->codigo)->values();
+        $p = Parametro::de($c->sistema);
+
+        return $this->pdf('pdf.mandamiento', [
+            'c' => $c, 'calc' => $calc, 'fecha' => $fecha, 'p' => $p,
+            'inmuebles' => $inm ? collect([$inm]) : Inmueble::where('contribuyente_id', $c->id)->get(),
+            'periodos' => $bloque($lineas),
+            'anteriores' => $bloque($lineas->filter(fn ($l) => $l['cargo']->fecha_tributo->year < $fecha->year)),
+            'actual' => $bloque($lineas->filter(fn ($l) => $l['cargo']->fecha_tributo->year >= $fecha->year)),
+            'tituloDoc' => 'MANDAMIENTO DE PAGO: TASAS — '.mb_strtoupper(Sistema::nombre($c->sistema)),
+        ], 'mandamiento-'.$c->codigo);
     }
 
     /** Ficha de empresa (EMPRESAS.EXE → Especiales → Ficha de empresa / ficha por lote): una o un rango de códigos. */

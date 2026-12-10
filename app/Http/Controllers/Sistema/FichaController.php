@@ -123,7 +123,8 @@ class FichaController extends Controller
             $botones[] = ['titulo' => 'Imprimir ficha', 'icono' => 'fas fa-print', 'url' => route('pdf.ficha-empresa', ['desde' => $i->clave])];
         }
         if ($i->contribuyente && auth()->user()->canAny(['consultas.estado_cuenta', 'movimientos.abonos'])) {
-            $botones[] = ['titulo' => 'Estado de cuenta / abono', 'icono' => 'fas fa-file-invoice-dollar', 'url' => route('admin.cuenta.index', ['contribuyente' => $i->contribuyente_id, 'inmueble' => $i->id])];
+            // Nuevo cobro: abre la pantalla de cobro con el expediente y todos los servicios del inmueble ya cargados
+            $botones[] = ['titulo' => 'Nuevo cobro', 'icono' => 'fas fa-cash-register', 'clase' => 'btn-success', 'url' => route('admin.cuenta.index', ['contribuyente' => $i->contribuyente_id, 'inmueble' => $i->id])];
         }
 
         return view('backend.fichas.ficha', [
@@ -138,7 +139,7 @@ class FichaController extends Controller
             'pestanas' => $this->pestanas(($emp ? [
                 'Base imponible' => ['bases-imponibles', ['inmueble' => $i->id]],
             ] : []) + [
-                'Cobros (tributos por mes)' => ['cobros', ['inmueble' => $i->id]],
+                'Servicios' => ['cobros', ['inmueble' => $i->id]],
                 'Cargos pendientes' => ['cargos', ['contribuyente' => $i->contribuyente_id, 'inmueble' => $i->id, 'estado' => 'pendiente']],
             ] + ($emp ? [
                 'Traspasos' => ['traspasos', ['inmueble' => $i->id]],

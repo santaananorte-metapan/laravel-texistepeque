@@ -9,7 +9,7 @@
 @section('botones')
     <a href="{{ $volver }}" class="btn btn-default btn-sm"><i class="fas fa-arrow-left"></i> Volver</a>
     @foreach ($botones as $b)
-        <a href="{{ $b['url'] }}" class="btn btn-info btn-sm"><i class="{{ $b['icono'] }}"></i> {{ $b['titulo'] }}</a>
+        <a href="{{ $b['url'] }}" class="btn {{ $b['clase'] ?? 'btn-info' }} btn-sm"><i class="{{ $b['icono'] }}"></i> {{ $b['titulo'] }}</a>
     @endforeach
 @stop
 

@@ -4,6 +4,7 @@
 @section('titulo', 'Estado de cuenta y abonos')
 
 @section('botones')
+    <a href="#" id="ec-mandamiento" class="btn btn-primary btn-sm disabled" target="_blank"><i class="fas fa-file-invoice"></i> Mandamiento de pago</a>
     <a href="#" id="ec-imprimir" class="btn btn-default btn-sm disabled" target="_blank"><i class="fas fa-print"></i> Imprimir estado de cuenta</a>
     @if ($puedeAbonar)
         <button type="button" id="ec-abonar" class="btn btn-success btn-sm" disabled onclick="abonar()"><i class="fas fa-cash-register"></i> Aplicar abono y emitir recibo</button>
@@ -14,14 +15,24 @@
     <div class="card card-primary card-outline">
         <div class="card-body">
             <form id="ec-form" class="row" autocomplete="off" onsubmit="return false">
-                <div class="col-md-6 form-group">
-                    <label>Contribuyente (Cta. Cte.)<span class="text-danger">*</span></label>
-                    <select name="contribuyente_id" class="form-control select2" data-ajax="{{ route('admin.buscar.contribuyentes') }}" data-placeholder="Escriba Cta. Cte., nombre o DUI">
+                <div class="col-md-4 form-group">
+                    <label>N° de expediente (Cta. Cte.)<span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <input type="text" id="ec-expediente" class="form-control form-control-lg font-weight-bold" placeholder="Ej.: A0084" value="{{ $contribuyente?->codigo }}" autofocus>
+                        <div class="input-group-append">
+                            <button type="button" class="btn btn-primary" onclick="buscarExpediente()"><i class="fas fa-search"></i></button>
+                        </div>
+                    </div>
+                    <small class="form-text text-muted">Presione Enter. También acepta la clave catastral.</small>
+                </div>
+                <div class="col-md-4 form-group">
+                    <label>Contribuyente</label>
+                    <select name="contribuyente_id" class="form-control select2" data-ajax="{{ route('admin.buscar.contribuyentes') }}" data-placeholder="O busque por nombre o DUI">
                         <option value=""></option>
                         @if ($contribuyente)<option value="{{ $contribuyente->id }}" selected>{{ $contribuyente->etiqueta }}</option>@endif
                     </select>
                 </div>
-                <div class="col-md-6 form-group">
+                <div class="col-md-4 form-group">
                     <label>{{ \App\Support\Sistema::objeto() }}</label>
                     <select name="inmueble_id" class="form-control"><option value="">— Todos —</option></select>
                 </div>
@@ -53,6 +64,13 @@
         </div>
     </div>
 
+    <div class="card card-info card-outline">
+        <div class="card-header"><h3 class="card-title">Servicios del {{ strtolower(\App\Support\Sistema::objeto()) }}</h3></div>
+        <div class="card-body p-2" id="ec-servicios">
+            <div class="text-center text-muted py-3">Escriba el número de expediente.</div>
+        </div>
+    </div>
+
     <div class="card card-gray-dark card-outline">
         <div class="card-header"><h3 class="card-title">Cargos pendientes</h3></div>
         <div class="card-body" id="ec-resultado">
@@ -81,20 +99,38 @@
 
         function calcular() {
             const n = ++consulta;
-            $('#ec-imprimir').addClass('disabled');
+            $('#ec-imprimir, #ec-mandamiento').addClass('disabled');
             $('#ec-abonar').prop('disabled', true);
             if (!$ec.find('[name=contribuyente_id]').val()) {
-                $('#ec-resultado').html('<div class="text-center text-muted py-4">Seleccione un contribuyente.</div>');
+                $('#ec-resultado').html('<div class="text-center text-muted py-4">Escriba el número de expediente.</div>');
+                $('#ec-servicios').html('<div class="text-center text-muted py-3">Escriba el número de expediente.</div>');
                 return;
             }
-            $('#ec-resultado').html('<div class="text-center py-4"><i class="fas fa-spinner fa-spin"></i> Calculando...</div>');
+            $('#ec-resultado, #ec-servicios').html('<div class="text-center py-4"><i class="fas fa-spinner fa-spin"></i> Calculando...</div>');
             axios.post(urlAdmin + '/admin/cuenta/calcular', new FormData($ec[0])).then(r => {
                 if (n !== consulta) return;
                 $('#ec-resultado').html(r.data.html);
+                $('#ec-servicios').html(r.data.servicios);
                 totalEc = r.data.total;
                 $('#ec-imprimir').attr('href', r.data.pdf).removeClass('disabled');
+                $('#ec-mandamiento').attr('href', r.data.mandamiento).removeClass('disabled');
                 $('#ec-abonar').prop('disabled', !(r.data.total > 0));
             }).catch(e => { $('#ec-resultado').html(''); mostrarError(e, 'No se pudo calcular'); });
+        }
+
+        /** Carga el contribuyente, su inmueble y sus servicios a partir del número de expediente. */
+        function buscarExpediente() {
+            const q = $('#ec-expediente').val().trim();
+            if (!q) return;
+            axios.get(urlAdmin + '/admin/cuenta/expediente', { params: { q } }).then(r => {
+                const d = r.data, $c = $ec.find('[name=contribuyente_id]'), $o = $ec.find('[name=inmueble_id]');
+                $c.html('').append(new Option(d.contribuyente.codigo + ' ' + d.contribuyente.nombre, d.contribuyente.id, true, true));
+                $o.html('<option value="">— Todos —</option>');
+                d.inmuebles.forEach(x => $o.append(new Option(x.text, x.id)));
+                $o.val(d.inmueble_id || '');
+                $('#ec-expediente').val(d.contribuyente.codigo);
+                calcular();
+            }).catch(e => mostrarError(e, 'Expediente no encontrado'));
         }
 
         function abonar() {
@@ -115,7 +151,9 @@
 
         $(function () {
             initSelect2($ec);
-            $ec.on('change', '[name=contribuyente_id]', () => cargarInmuebles());
+            $ec.on('select2:select', '[name=contribuyente_id]', () => { $('#ec-expediente').val(''); cargarInmuebles(); });
+            $ec.on('select2:clear', '[name=contribuyente_id]', () => { $('#ec-expediente').val(''); cargarInmuebles(); });
+            $('#ec-expediente').on('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); buscarExpediente(); } });
             $ec.on('change', '[name=inmueble_id], [name=fecha_pago], [name=hasta]', calcular);
             cargarInmuebles(inmuebleInicial);
         });
