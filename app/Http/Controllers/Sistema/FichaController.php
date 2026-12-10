@@ -59,7 +59,7 @@ class FichaController extends Controller
             'Estado' => $c->activo ? 'Activo' : 'Inactivo',
         ];
         $botones = [];
-        if (auth()->user()->canAny(['consultas.estado_cuenta', 'movimientos.abonos'])) {
+        if (auth()->user()->canAny(['consultas.estado_cuenta', 'movimientos.abonos', 'maestros.cobros'])) {
             $botones[] = ['titulo' => 'Estado de cuenta / abono', 'icono' => 'fas fa-file-invoice-dollar', 'url' => route('admin.cuenta.index', ['contribuyente' => $c->id])];
         }
 
@@ -122,7 +122,7 @@ class FichaController extends Controller
         if ($registro) {
             $botones[] = ['titulo' => 'Imprimir ficha', 'icono' => 'fas fa-print', 'url' => route('pdf.ficha-empresa', ['desde' => $i->clave])];
         }
-        if ($i->contribuyente && auth()->user()->canAny(['consultas.estado_cuenta', 'movimientos.abonos'])) {
+        if ($i->contribuyente && auth()->user()->canAny(['consultas.estado_cuenta', 'movimientos.abonos', 'maestros.cobros'])) {
             // Nuevo cobro: abre la pantalla de cobro con el expediente y todos los servicios del inmueble ya cargados
             $botones[] = ['titulo' => 'Nuevo cobro', 'icono' => 'fas fa-cash-register', 'clase' => 'btn-success', 'url' => route('admin.cuenta.index', ['contribuyente' => $i->contribuyente_id, 'inmueble' => $i->id])];
         }

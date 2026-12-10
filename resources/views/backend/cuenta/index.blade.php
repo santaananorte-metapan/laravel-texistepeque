@@ -1,7 +1,7 @@
 @extends('backend.layouts.app')
 
-@section('title', 'Estado de cuenta')
-@section('titulo', 'Estado de cuenta y abonos')
+@section('title', 'Cobros')
+@section('titulo', 'Cobros — estado de cuenta y abonos')
 
 @section('botones')
     <a href="#" id="ec-mandamiento" class="btn btn-primary btn-sm disabled" target="_blank"><i class="fas fa-file-invoice"></i> Mandamiento de pago</a>

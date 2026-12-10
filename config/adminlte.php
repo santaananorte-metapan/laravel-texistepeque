@@ -129,7 +129,8 @@ return [
             'submenu' => [
                 ['text' => 'Contribuyentes', 'icon' => 'far fa-circle', 'url' => $cat('contribuyentes'), 'can' => 'maestros.contribuyentes', 'active' => ['admin/catalogo/contribuyentes*', 'admin/contribuyentes*']],
                 ['text' => 'Inmuebles / Empresas', 'icon' => 'far fa-circle', 'url' => $cat('inmuebles'), 'can' => 'maestros.inmuebles', 'active' => ['admin/catalogo/inmuebles*', 'admin/inmuebles*']],
-                ['text' => 'Cobros', 'icon' => 'far fa-circle', 'url' => $cat('cobros'), 'can' => 'maestros.cobros'],
+                // Cobro por N° de expediente (Cta. Cte.): carga todos los servicios del inmueble; los servicios se agregan desde la ficha
+                ['text' => 'Cobros', 'icon' => 'far fa-circle', 'route' => 'admin.cuenta.index', 'can' => ['maestros.cobros', 'movimientos.abonos', 'consultas.estado_cuenta']],
                 ['text' => 'Códigos (tributos)', 'icon' => 'far fa-circle', 'url' => $cat('tributos'), 'can' => 'maestros.tributos'],
                 ['text' => 'Tarifas variables', 'icon' => 'far fa-circle', 'url' => $cat('tarifas-variables'), 'can' => 'maestros.tributos'],
                 ['text' => 'Tablas', 'icon' => 'far fa-circle', 'url' => $cat('tablas'), 'can' => 'maestros.tributos'],

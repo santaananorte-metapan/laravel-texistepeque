@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 /** Búsqueda de contribuyentes del sistema actual para los selectores. */
 class BuscarController extends Controller
 {
-    public const PERMISOS = ['maestros.contribuyentes', 'maestros.inmuebles', 'movimientos.abonos', 'movimientos.cargos', 'consultas.estado_cuenta', 'consultas.recibos', 'registro.empresas'];
+    public const PERMISOS = ['maestros.contribuyentes', 'maestros.inmuebles', 'maestros.cobros', 'movimientos.abonos', 'movimientos.cargos', 'consultas.estado_cuenta', 'consultas.recibos', 'registro.empresas'];
 
     public function contribuyentes(Request $request)
     {

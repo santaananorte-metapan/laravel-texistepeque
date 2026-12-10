@@ -90,7 +90,7 @@ Route::middleware(['auth', 'activo'])->prefix('admin')->name('admin.')->group(fu
     Route::get('inmuebles/{inmueble}', [FichaController::class, 'inmueble'])->name('ficha.inmueble')->middleware('permission:maestros.inmuebles|registro.empresas');
 
     // Estado de cuenta y abonos
-    Route::middleware('permission:consultas.estado_cuenta|movimientos.abonos')->controller(CuentaController::class)->group(function () {
+    Route::middleware('permission:consultas.estado_cuenta|movimientos.abonos|maestros.cobros')->controller(CuentaController::class)->group(function () {
         Route::get('cuenta', 'index')->name('cuenta.index');
         Route::get('cuenta/inmuebles', 'inmuebles');
         Route::get('cuenta/expediente', 'expediente');

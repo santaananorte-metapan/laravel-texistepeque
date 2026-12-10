@@ -45,7 +45,7 @@ class PdfController extends Controller
 
     public function estadoCuenta(Request $request, CuentaService $cuentas)
     {
-        abort_unless($request->user()->canAny(['consultas.estado_cuenta', 'movimientos.abonos']), 403);
+        abort_unless($request->user()->canAny(['consultas.estado_cuenta', 'movimientos.abonos', 'maestros.cobros']), 403);
         $c = Contribuyente::delSistema()->findOrFail($request->integer('contribuyente'));
         $inm = $request->integer('inmueble') ? Inmueble::where('contribuyente_id', $c->id)->findOrFail($request->integer('inmueble')) : null;
         $fecha = Carbon::parse($request->input('fecha', today()));
@@ -65,7 +65,7 @@ class PdfController extends Controller
      */
     public function mandamiento(Request $request, CuentaService $cuentas)
     {
-        abort_unless($request->user()->canAny(['consultas.estado_cuenta', 'movimientos.abonos']), 403);
+        abort_unless($request->user()->canAny(['consultas.estado_cuenta', 'movimientos.abonos', 'maestros.cobros']), 403);
         $c = Contribuyente::delSistema()->findOrFail($request->integer('contribuyente'));
         $inm = $request->integer('inmueble') ? Inmueble::where('contribuyente_id', $c->id)->findOrFail($request->integer('inmueble')) : null;
         $fecha = Carbon::parse($request->input('fecha', today()));
