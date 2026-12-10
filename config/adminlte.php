@@ -204,6 +204,13 @@ return [
         // Para todos los usuarios
         ['header' => 'MI CUENTA'],
         ['text' => 'Mi perfil y contraseña', 'icon' => 'fas fa-user-cog', 'route' => 'admin.perfil'],
+        [
+            'text' => 'Manuales', 'icon' => 'fas fa-book',
+            'submenu' => [
+                ['text' => 'Ciclo completo, paso a paso', 'icon' => 'far fa-file-pdf', 'route' => ['admin.manuales', ['manual' => 'ciclo-completo']], 'target' => '_blank'],
+                ['text' => 'Manual de usuario', 'icon' => 'far fa-file-pdf', 'route' => ['admin.manuales', ['manual' => 'manual-de-usuario']], 'target' => '_blank'],
+            ],
+        ],
         ['text' => 'Cerrar sesión', 'icon' => 'fas fa-sign-out-alt', 'url' => '#', 'id' => 'menu-cerrar-sesion'],
     ],
 

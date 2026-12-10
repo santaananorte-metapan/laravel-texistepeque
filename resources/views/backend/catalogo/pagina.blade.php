@@ -7,5 +7,10 @@
     @if ($cat->descripcion)
         <p class="text-muted mb-2">{!! $cat->descripcion !!}</p>
     @endif
-    @include('backend.catalogo.componente', ['cat' => $cat])
+    @if ($cat->encabezado)
+        @include($cat->encabezado, ['cat' => $cat])
+    @endif
+    @if ($cat->mostrarLista())
+        @include('backend.catalogo.componente', ['cat' => $cat])
+    @endif
 @stop

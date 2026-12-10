@@ -29,6 +29,18 @@ class ControlController extends Controller
         return redirect()->route('admin.sin.permisos');
     }
 
+    /** Manuales del sistema (resources/manuales), para todos los usuarios: se abren en el navegador. */
+    public function manual(string $manual)
+    {
+        $archivos = ['ciclo-completo' => 'Ciclo completo de TexisControl, paso a paso.pdf', 'manual-de-usuario' => 'Manual de usuario - TexisControl.pdf'];
+        abort_unless(isset($archivos[$manual]), 404);
+
+        return response()->file(resource_path("manuales/{$manual}.pdf"), [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="'.$archivos[$manual].'"',
+        ]);
+    }
+
     public function sinPermiso()
     {
         return view('errors.sin-permisos');

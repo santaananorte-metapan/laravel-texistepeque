@@ -24,6 +24,14 @@ class Cobros extends Catalogo
 
     public const MESES = [1 => 'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 
+    // Procesos → Otros: modificar cobros: se busca el expediente y se editan los servicios de su inmueble
+    public ?string $encabezado = 'backend.cuenta.buscar-servicios';
+
+    public function mostrarLista(): bool
+    {
+        return ! empty($this->params['inmueble']);
+    }
+
     public function parametros(): array
     {
         return ['inmueble'];

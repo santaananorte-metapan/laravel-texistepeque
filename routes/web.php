@@ -41,6 +41,9 @@ Route::middleware(['auth', 'activo'])->prefix('admin')->name('admin.')->group(fu
     Route::get('panel', [ControlController::class, 'panel'])->name('panel')->middleware('permission:sidebar.inicio');
     Route::get('sin-permisos', [ControlController::class, 'sinPermiso'])->name('sin.permisos');
 
+    // Manuales (todos los usuarios): se abren en el navegador
+    Route::get('manuales/{manual}', [ControlController::class, 'manual'])->name('manuales');
+
     // Perfil propio
     Route::get('perfil', [PerfilController::class, 'index'])->name('perfil');
     Route::post('perfil/actualizar', [PerfilController::class, 'actualizar'])->name('perfil.actualizar');

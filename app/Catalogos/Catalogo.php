@@ -35,6 +35,7 @@ abstract class Catalogo
     public array $ordenInicial = ['id', 'desc'];
     public ?string $descripcion = null;        // texto de ayuda bajo el título
     public ?string $script = null;             // vista con JS propio (recibe $p, el prefijo)
+    public ?string $encabezado = null;         // vista que se muestra arriba de la lista en la página completa (recibe $cat)
 
     public array $params = [];                 // contexto (p. ej. inmueble al que pertenecen los servicios)
 
@@ -89,6 +90,12 @@ abstract class Catalogo
     }
 
     /** Nombres de parámetros de contexto aceptados. */
+    /** En la página completa: si es false solo se muestra el encabezado (p. ej. falta elegir el inmueble). */
+    public function mostrarLista(): bool
+    {
+        return true;
+    }
+
     public function parametros(): array
     {
         return [];
