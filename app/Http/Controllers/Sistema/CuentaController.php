@@ -8,6 +8,7 @@ use App\Models\Cobro;
 use App\Models\Contribuyente;
 use App\Models\Inmueble;
 use App\Models\Parametro;
+use App\Models\TasaInteres;
 use App\Services\CalculadoraCuenta;
 use App\Services\CuentaService;
 use Illuminate\Http\JsonResponse;
@@ -30,6 +31,8 @@ class CuentaController extends Controller
             'puedeAbonar' => $request->user()->can('movimientos.abonos'),
             'siguiente' => CuentaService::siguienteRecibo(),
             'parametros' => Parametro::de(),
+            'tasa' => TasaInteres::vigente(),
+            'martes' => TasaInteres::proximoMartes(),
         ]);
     }
 
@@ -86,7 +89,7 @@ class CuentaController extends Controller
             'hasta' => ['nullable', 'date_format:Y-m'],
             'numero' => ['nullable', 'integer', 'min:1'],
             'observacion' => ['nullable', 'string', 'max:200'],
-        ], [], ['contribuyente_id' => 'contribuyente', 'fecha_pago' => 'fecha de pago', 'hasta' => 'pagar hasta', 'numero' => 'número de recibo']);
+        ], [], ['contribuyente_id' => 'contribuyente', 'fecha_pago' => 'fecha de interés', 'hasta' => 'pagar hasta', 'numero' => 'número de recibo']);
 
         $d['contribuyente'] = Contribuyente::delSistema()->findOrFail($d['contribuyente_id']);
         $d['inmueble_id'] = ! empty($d['inmueble_id']) ? Inmueble::where('contribuyente_id', $d['contribuyente']->id)->findOrFail($d['inmueble_id'])->id : null;

@@ -125,7 +125,7 @@ return [
         ['header' => 'FACTURACIÓN', 'can' => App\Support\Permisos::FACTURACION],
         [
             'text' => 'Maestros', 'icon' => 'fas fa-folder-open',
-            'can' => ['maestros.contribuyentes', 'maestros.inmuebles', 'maestros.cobros', 'maestros.tributos', 'maestros.parametros'],
+            'can' => ['maestros.contribuyentes', 'maestros.inmuebles', 'maestros.cobros', 'maestros.tributos', 'maestros.parametros', 'movimientos.abonos'],
             'submenu' => [
                 ['text' => 'Contribuyentes', 'icon' => 'far fa-circle', 'url' => $cat('contribuyentes'), 'can' => 'maestros.contribuyentes', 'active' => ['admin/catalogo/contribuyentes*', 'admin/contribuyentes*']],
                 ['text' => 'Inmuebles / Empresas', 'icon' => 'far fa-circle', 'url' => $cat('inmuebles'), 'can' => 'maestros.inmuebles', 'active' => ['admin/catalogo/inmuebles*', 'admin/inmuebles*']],
@@ -135,6 +135,8 @@ return [
                 ['text' => 'Tarifas variables', 'icon' => 'far fa-circle', 'url' => $cat('tarifas-variables'), 'can' => 'maestros.tributos'],
                 ['text' => 'Tablas', 'icon' => 'far fa-circle', 'url' => $cat('tablas'), 'can' => 'maestros.tributos'],
                 ['text' => 'Parámetros', 'icon' => 'far fa-circle', 'url' => $cat('parametros'), 'can' => 'maestros.parametros'],
+                // Cambia cada miércoles; la actualizan Cuentas Corrientes o Colecturía
+                ['text' => 'Tasa de interés', 'icon' => 'far fa-circle', 'url' => $cat('tasas-interes'), 'can' => ['maestros.parametros', 'movimientos.abonos']],
             ],
         ],
         [

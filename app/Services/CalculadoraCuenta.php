@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Cargo;
 use App\Models\Parametro;
+use App\Models\TasaInteres;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -12,9 +13,13 @@ use Illuminate\Support\Collection;
  * Cálculo del cobro de cargos pendientes, con las reglas del sistema anterior
  * (CALAV.PRG y lo que muestran los recibos pagados de HISTO):
  *
- *  - días de atraso = fecha de pago − fecha del tributo (FECTRIB).
- *  - Interés: si días > días de gracia (60): (días − 60) × interés mensual (0.60) × monto / 3000.
- *  - Multa por línea: 5 % si 60 < días ≤ 150; 10 % si días > 150. La multa del recibo es como mínimo $2.86.
+ *  - días de atraso = fecha de interés − fecha del tributo (FECTRIB). La fecha de interés es el día en que se piensa
+ *    pagar (hoy, o p. ej. el próximo martes para un estado de cuenta); en el abono es la fecha del recibo.
+ *  - Interés: si días > días de gracia (60): (días − 60) × interés mensual × monto / 3000, donde el interés mensual es
+ *    la tasa anual vigente a la fecha de interés / 12 (tabla tasas_interes, cambia cada miércoles). Si no hay tasa
+ *    registrada se usa el % mensual de los parámetros (GEPINT, 0.60).
+ *  - Multa por línea, en inmuebles y en empresas: 5 % si 60 < días ≤ 150; 10 % si días > 150.
+ *    La multa del recibo es como mínimo $2.86.
  *  - Fiestas patronales: ya vienen por línea (5 % del monto, calculado al cargar el mes).
  */
 class CalculadoraCuenta
@@ -25,13 +30,15 @@ class CalculadoraCuenta
     public function calcular(Collection $cargos, Parametro $p, ?CarbonInterface $fechaPago = null): array
     {
         $fechaPago = Carbon::parse($fechaPago ?? today())->startOfDay();
+        $tasa = TasaInteres::vigente($fechaPago);
+        $mensual = $tasa ? $tasa->tasa / 12 : $p->interes_pct;
         $lineas = [];
         $t = ['monto' => 0.0, 'fiestas' => 0.0, 'interes' => 0.0, 'multa' => 0.0];
 
         foreach ($cargos as $c) {
             $monto = $c->monto;
             $dias = (int) $c->fecha_tributo->copy()->startOfDay()->diffInDays($fechaPago, false);
-            $interes = $dias > $p->dias_gracia ? ($dias - $p->dias_gracia) * $p->interes_pct * $monto / 3000 : 0.0;
+            $interes = $dias > $p->dias_gracia ? ($dias - $p->dias_gracia) * $mensual * $monto / 3000 : 0.0;
             $multaPct = match (true) {
                 $dias > $p->dias_multa => $p->multa_pct,
                 $dias > $p->dias_gracia => $p->multa_inicial_pct,
@@ -63,6 +70,11 @@ class CalculadoraCuenta
 
         $r = [
             'fecha_pago' => $fechaPago,
+            'fecha_interes' => $fechaPago,
+            // Tasa anual con que se calcularon los intereses y su vigencia (null: no hay tasa registrada, se usó el % de parámetros)
+            'tasa' => $tasa ? $tasa->tasa : round($p->interes_pct * 12, 2),
+            'tasa_desde' => $tasa?->vigente_desde,
+            'tasa_hasta' => $tasa?->vigenteHasta(),
             'lineas' => $lineas,
             'monto' => round($t['monto'], 2),
             'fiestas' => round($t['fiestas'], 2),

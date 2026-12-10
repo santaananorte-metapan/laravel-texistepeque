@@ -52,6 +52,7 @@ abstract class Catalogo
         'tarifas-variables' => TarifasVariables::class,
         'tablas' => Tablas::class,
         'parametros' => Parametros::class,
+        'tasas-interes' => TasasInteres::class,
         // Registro de empresas
         'empresas' => Empresas::class,
         'captura-masiva' => CapturaMasiva::class,

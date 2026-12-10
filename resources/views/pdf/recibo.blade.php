@@ -25,7 +25,7 @@
     <table style="width:45%; margin-left:55%; margin-top:6px" class="datos">
         <tr><td>Monto</td><td class="r">{{ number_format($r->monto, 2) }}</td></tr>
         <tr><td>Fiestas patronales</td><td class="r">{{ number_format($r->fiestas, 2) }}</td></tr>
-        <tr><td>Intereses</td><td class="r">{{ number_format($r->interes, 2) }}</td></tr>
+        <tr><td>Intereses{{ $r->tasa_interes !== null ? ' ('.number_format($r->tasa_interes, 2).' % anual)' : '' }}</td><td class="r">{{ number_format($r->interes, 2) }}</td></tr>
         <tr><td>Multas</td><td class="r">{{ number_format($r->multa, 2) }}</td></tr>
         <tr><td class="b" style="border-top:2px solid #111">TOTAL PAGADO</td><td class="r b" style="border-top:2px solid #111; font-size:12px">${{ number_format($r->total, 2) }}</td></tr>
     </table>

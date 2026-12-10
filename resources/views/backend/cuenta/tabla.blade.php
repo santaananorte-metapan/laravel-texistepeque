@@ -2,6 +2,16 @@
 @if (! $calc['lineas'])
     <div class="alert alert-success mb-0"><i class="fas fa-check-circle"></i> No tiene cargos pendientes en la selección: está solvente.</div>
 @else
+    <div class="mb-2 small">
+        <i class="fas fa-percent text-info"></i>
+        Intereses y multa calculados al <b>{{ $calc['fecha_interes']->format('d/m/Y') }}</b>
+        con tasa de <b>{{ number_format($calc['tasa'], 2) }} % anual</b>
+        @if ($calc['tasa_desde'])
+            (vigente desde el {{ $calc['tasa_desde']->format('d/m/Y') }}{{ $calc['tasa_hasta'] ? ' hasta el '.$calc['tasa_hasta']->format('d/m/Y') : '' }})
+        @else
+            <span class="text-danger">(no hay tasa registrada para esa fecha: se usó el % de parámetros)</span>
+        @endif
+    </div>
     <div class="table-responsive">
         <table class="table table-sm table-bordered table-striped mb-2">
             <thead class="thead-light">

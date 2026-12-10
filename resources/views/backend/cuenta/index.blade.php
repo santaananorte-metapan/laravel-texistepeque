@@ -37,8 +37,13 @@
                     <select name="inmueble_id" class="form-control"><option value="">— Todos —</option></select>
                 </div>
                 <div class="col-md-3 form-group">
-                    <label>Fecha de pago<span class="text-danger">*</span></label>
+                    <label>Fecha de interés<span class="text-danger">*</span></label>
                     <input type="date" name="fecha_pago" class="form-control" value="{{ now()->toDateString() }}">
+                    <small class="form-text">
+                        <a href="#" onclick="return fechaInteres('{{ now()->toDateString() }}')">Hoy</a> ·
+                        <a href="#" onclick="return fechaInteres('{{ $martes->toDateString() }}')">Próximo martes ({{ $martes->format('d/m') }})</a>
+                        <span class="text-muted d-block">Día en que el contribuyente piensa pagar: a esa fecha se calculan intereses y multa.</span>
+                    </small>
                 </div>
                 <div class="col-md-3 form-group">
                     <label>Pagar hasta el mes</label>
@@ -57,8 +62,16 @@
                 @endif
             </form>
             <small class="text-muted">
-                Interés: {{ $parametros->interes_pct }} % mensual después de {{ $parametros->dias_gracia }} días ·
-                Multa: {{ $parametros->multa_inicial_pct }} % (más de {{ $parametros->dias_gracia }} días) y {{ $parametros->multa_pct }} % (más de {{ $parametros->dias_multa }} días), mínimo ${{ number_format($parametros->multa_minima, 2) }} ·
+                @if ($tasa)
+                    Tasa de interés: <b>{{ number_format($tasa->tasa, 2) }} % anual</b> vigente desde el {{ $tasa->vigente_desde->format('d/m/Y') }}
+                @else
+                    <span class="text-danger">No hay tasa de interés registrada: se usa {{ $parametros->interes_pct }} % mensual de los parámetros</span>
+                @endif
+                @canany(['maestros.parametros', 'movimientos.abonos'])
+                    (<a href="{{ route('admin.catalogo', 'tasas-interes') }}">cambiar tasa</a>)
+                @endcanany
+                , después de {{ $parametros->dias_gracia }} días ·
+                Multa (inmuebles y empresas): {{ $parametros->multa_inicial_pct }} % (más de {{ $parametros->dias_gracia }} días) y {{ $parametros->multa_pct }} % (más de {{ $parametros->dias_multa }} días), mínimo ${{ number_format($parametros->multa_minima, 2) }} ·
                 Fiestas: {{ $parametros->fiestas_pct }} %
             </small>
         </div>
@@ -133,9 +146,17 @@
             }).catch(e => mostrarError(e, 'Expediente no encontrado'));
         }
 
+        function fechaInteres(f) {
+            $ec.find('[name=fecha_pago]').val(f).trigger('change');
+            return false;
+        }
+
         function abonar() {
             const num = $ec.find('[name=numero]').val();
-            confirmar('¿Aplicar el abono?', 'Recibo No. ' + num + ' por ' + dinero(totalEc) + '. Los cargos quedarán pagados.', 'Sí, aplicar', '#28a745').then(ok => {
+            const fecha = $ec.find('[name=fecha_pago]').val();
+            const aviso = fecha !== @json(now()->toDateString())
+                ? ' ATENCIÓN: la fecha de interés (' + fecha.split('-').reverse().join('/') + ') no es hoy; el recibo llevará esa fecha.' : '';
+            confirmar('¿Aplicar el abono?', 'Recibo No. ' + num + ' por ' + dinero(totalEc) + '. Los cargos quedarán pagados.' + aviso, 'Sí, aplicar', '#28a745').then(ok => {
                 if (!ok) return;
                 openLoading();
                 axios.post(urlAdmin + '/admin/cuenta/abonar', new FormData($ec[0])).then(r => {

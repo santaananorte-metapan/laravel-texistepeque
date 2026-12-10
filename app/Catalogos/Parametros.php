@@ -23,7 +23,8 @@ class Parametros extends Catalogo
             ['name' => 'contador', 'label' => 'Contador(a)', 'col' => 8, 'mayus' => true],
             ['name' => 'periodo_facturacion', 'label' => 'Próximo periodo a facturar (AAAAMM)', 'required' => true, 'col' => 4],
             ['name' => 'fiestas_pct', 'label' => '% fiestas patronales', 'type' => 'number', 'required' => true, 'col' => 3],
-            ['name' => 'interes_pct', 'label' => '% interés mensual', 'type' => 'number', 'required' => true, 'col' => 3],
+            ['name' => 'interes_pct', 'label' => '% interés mensual', 'type' => 'number', 'required' => true, 'col' => 3,
+                'help' => 'Solo si no hay tasa de interés registrada (Maestros → Tasa de interés).'],
             ['name' => 'dias_gracia', 'label' => 'Días de gracia', 'type' => 'number', 'required' => true, 'col' => 3],
             ['name' => 'dias_multa', 'label' => 'Días para multa mayor', 'type' => 'number', 'required' => true, 'col' => 3],
             ['name' => 'multa_inicial_pct', 'label' => '% multa (después de la gracia)', 'type' => 'number', 'required' => true, 'col' => 4],
@@ -58,7 +59,7 @@ class Parametros extends Catalogo
             ['titulo' => 'Municipio', 'valor' => fn ($r) => $r->municipio],
             ['titulo' => 'Próximo periodo', 'valor' => fn ($r) => substr($r->periodo_facturacion, 4, 2).'/'.substr($r->periodo_facturacion, 0, 4)],
             ['titulo' => 'Fiestas', 'valor' => fn ($r) => $r->fiestas_pct.' %'],
-            ['titulo' => 'Interés', 'valor' => fn ($r) => $r->interes_pct.' % mensual'],
+            ['titulo' => 'Interés', 'valor' => fn ($r) => ($t = \App\Models\TasaInteres::vigente()) ? number_format($t->tasa, 2).' % anual (tasa semanal)' : $r->interes_pct.' % mensual'],
             ['titulo' => 'Gracia / multa', 'valor' => fn ($r) => $r->dias_gracia.' / '.$r->dias_multa.' días'],
             ['titulo' => 'Multas', 'valor' => fn ($r) => $r->multa_inicial_pct.' % / '.$r->multa_pct.' % (mín. $'.number_format($r->multa_minima, 2).')'],
         ];

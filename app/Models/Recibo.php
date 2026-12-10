@@ -19,7 +19,7 @@ class Recibo extends Model
 
     protected function casts(): array
     {
-        return ['fecha' => 'date', 'monto' => 'float', 'fiestas' => 'float', 'interes' => 'float', 'multa' => 'float', 'total' => 'float', 'detalle_anulado' => 'array'];
+        return ['fecha' => 'date', 'monto' => 'float', 'fiestas' => 'float', 'interes' => 'float', 'multa' => 'float', 'tasa_interes' => 'float', 'total' => 'float', 'detalle_anulado' => 'array'];
     }
 
     public function contribuyente(): BelongsTo

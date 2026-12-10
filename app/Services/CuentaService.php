@@ -64,7 +64,7 @@ class CuentaService
             $recibo = Recibo::create([
                 'sistema' => $c->sistema, 'numero' => $numero, 'contribuyente_id' => $c->id, 'fecha' => $fechaPago->toDateString(),
                 'monto' => $calc['monto'], 'fiestas' => $calc['fiestas'], 'interes' => $calc['interes'], 'multa' => $calc['multa'],
-                'total' => $calc['total'], 'estado' => 'aplicado', 'origen' => 'web', 'user_id' => auth()->id(), 'observacion' => $observacion,
+                'tasa_interes' => $calc['tasa'], 'total' => $calc['total'], 'estado' => 'aplicado', 'origen' => 'web', 'user_id' => auth()->id(), 'observacion' => $observacion,
             ]);
 
             foreach ($calc['lineas'] as $i => $l) {

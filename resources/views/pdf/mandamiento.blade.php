@@ -10,7 +10,7 @@
 @section('contenido')
     <table class="datos">
         <tr><td class="l">Propietario</td><td colspan="3" class="b">{{ $c->nombre }}</td></tr>
-        <tr><td class="l">N° de expediente</td><td class="b" style="font-size:12px">{{ $c->codigo }}</td><td class="l">Fecha de pago</td><td class="b">{{ $fecha->format('d/m/Y') }}</td></tr>
+        <tr><td class="l">N° de expediente</td><td class="b" style="font-size:12px">{{ $c->codigo }}</td><td class="l">Fecha de interés</td><td class="b">{{ $fecha->format('d/m/Y') }}</td></tr>
         @foreach ($inmuebles as $i)
             <tr><td class="l">{{ \App\Support\Sistema::objeto($c->sistema) }}</td><td colspan="3">{{ $i->clave }} — {{ $i->nombre ?: $i->direccion }}</td></tr>
         @endforeach
@@ -48,14 +48,14 @@
         <table class="tabla" style="margin-top:8px">
             <tbody>
                 <tr><td>Fondo fiestas {{ rtrim(rtrim(number_format($p->fiestas_pct, 2), '0'), '.') }}%</td><td>{{ $codigo($p->codigo_fiestas) }}</td><td class="r">$ {{ number_format($calc['fiestas'], 2) }}</td></tr>
-                <tr><td>Interés moratorio</td><td>{{ $codigo($p->codigo_interes) }}</td><td class="r">$ {{ number_format($calc['interes'], 2) }}</td></tr>
+                <tr><td>Interés moratorio ({{ number_format($calc['tasa'], 2) }} % anual)</td><td>{{ $codigo($p->codigo_interes) }}</td><td class="r">$ {{ number_format($calc['interes'], 2) }}</td></tr>
                 @if ($calc['multa'] > 0)
                     <tr><td>Multa{{ $calc['ajuste_multa'] > 0 ? ' (mínimo $'.number_format($p->multa_minima, 2).')' : '' }}</td><td>{{ $codigo($p->codigo_multa) }}</td><td class="r">$ {{ number_format($calc['multa'], 2) }}</td></tr>
                 @endif
             </tbody>
             <tfoot><tr><td colspan="2" style="font-size:12px">TOTAL A PAGAR</td><td class="r" style="font-size:12px">$ {{ number_format($calc['total'], 2) }}</td></tr></tfoot>
         </table>
-        <p style="font-size:8px; color:#555">Los intereses y multas se calculan a la fecha de pago indicada; si paga en otra fecha el valor puede cambiar.</p>
+        <p style="font-size:8px; color:#555">Intereses y multa calculados a la fecha de interés {{ $fecha->format('d/m/Y') }}. Los intereses son diarios y la tasa cambia cada miércoles: si paga en otra fecha el valor puede cambiar.</p>
     @endif
     <table class="firmas"><tr><td></td><td><div class="linea">{{ config('texis.jefe_cuentas') }}</div>Cuentas Corrientes</td></tr></table>
 @endsection
