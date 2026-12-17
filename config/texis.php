@@ -12,6 +12,18 @@ return [
     'jefe_cuentas' => env('FIRMA_CUENTAS', 'Jefe(a) de Cuentas Corrientes'),
     'tesorero' => env('FIRMA_TESORERO', 'Tesorero(a) Municipal'),
 
+    // Solvencias y constancias: días de vigencia desde el último pago según la obligación tributaria,
+    // y número con el que empieza cada serie en el año (si aún no hay ninguna emitida en el sistema ese año).
+    'solvencia' => [
+        'dias' => ['tasas' => 30, 'ambos' => 60, 'impuestos' => 90],
+        // true: se imprime en hoja membretada (sin el encabezado del sistema y con margen superior para el membrete)
+        'membrete' => (bool) env('SOLVENCIA_MEMBRETE', false),
+        'inicial' => [
+            'solvencia' => (int) env('SOLVENCIA_INICIAL', 1),
+            'constancia' => (int) env('CONSTANCIA_INICIAL', 1),
+        ],
+    ],
+
     // Avisos de cobro en impresora matricial (17 caracteres y 8 líneas por pulgada, como FoxPro).
     // Los márgenes (mm) sirven para calibrar el formulario preimpreso en la impresora.
     'aviso' => [

@@ -172,6 +172,7 @@ return [
                 ['text' => 'Ingresos', 'icon' => 'far fa-circle', 'url' => $inf('Ingresos'), 'can' => 'informes'],
             ],
         ],
+        ['text' => 'Solvencias y constancias', 'icon' => 'fas fa-certificate', 'url' => $cat('solvencias'), 'can' => 'solvencias', 'active' => ['admin/catalogo/solvencias*']],
         [
             'text' => 'Informes', 'icon' => 'fas fa-print', 'can' => 'informes',
             'submenu' => [

@@ -66,6 +66,7 @@ abstract class Catalogo
         'cargos-futuros' => CargosFuturos::class,
         'cargos-anteriores' => CargosAnteriores::class,
         'recibos' => Recibos::class,
+        'solvencias' => Solvencias::class,
         // Administración
         'bitacora' => Bitacora::class,
     ];

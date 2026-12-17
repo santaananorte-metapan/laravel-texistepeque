@@ -94,5 +94,6 @@ Los permisos de cada rol se pueden ajustar sin tocar código (Roles → Permisos
 - **Importación**: confirme que `TEXIS_DATOS` apunta a la copia más reciente de la carpeta `ALCALDIA` y revise en Consultas que los saldos de algunos contribuyentes coincidan con FoxPro antes de dejar de usarlo.
 - **Avisos de cobro** (impresora matricial): elija el formato en `AVISO_FORMATO` (`preimpreso` o `simple`) y calibre `AVISO_ANCHO`, `AVISO_MARGEN_SUPERIOR` y `AVISO_MARGEN_IZQUIERDO` (en mm) con el formulario real.
 - **Firmas** de los documentos: `FIRMA_TESORERO` y `FIRMA_CUENTAS` en `.env`.
+- **Solvencias y constancias**: el primer número del año de cada serie va en `SOLVENCIA_INICIAL` y `CONSTANCIA_INICIAL` (solo cuenta si todavía no se emitió ninguna ese año). Con `SOLVENCIA_MEMBRETE=true` se imprimen sin el encabezado del sistema y con margen superior para la hoja membretada. Los días de vigencia (30 tasas, 60 impuestos y tasas, 90 impuestos) están en `config/texis.php`.
 - **Tarifas e intereses**: revise los tributos, tarifas variables y parámetros importados antes de la primera emisión.
 - **Respaldo**: haga un respaldo desde Utilidades antes de cada emisión mensual.

@@ -14,7 +14,7 @@ class Permisos
     public const FACTURACION = [
         'sidebar.inicio', 'maestros.contribuyentes', 'maestros.inmuebles', 'maestros.cobros', 'maestros.tributos', 'maestros.parametros',
         'movimientos.abonos', 'movimientos.cargos', 'procesos.emision', 'procesos.anular',
-        'consultas.estado_cuenta', 'consultas.recibos', 'informes',
+        'consultas.estado_cuenta', 'consultas.recibos', 'informes', 'solvencias',
     ];
 
     public const LISTA = [
@@ -38,6 +38,7 @@ class Permisos
         'consultas.estado_cuenta' => 'Consulta de estado de cuenta',
         'consultas.recibos' => 'Consulta de recibos',
         'informes' => 'Informes de ingresos, morosos y pendiente de cobro',
+        'solvencias' => 'Emitir, reimprimir y anular solvencias y constancias',
 
         // Registro de empresas y utilidades
         'registro.empresas' => 'Registro de empresas: empresas, captura masiva, propietarios, base imponible, traspasos y traslados',
@@ -52,10 +53,10 @@ class Permisos
         User::ROL_CUENTAS => [
             'sidebar.inicio', 'maestros.contribuyentes', 'maestros.inmuebles', 'maestros.cobros', 'maestros.tributos', 'maestros.parametros',
             'movimientos.abonos', 'movimientos.cargos', 'procesos.emision', 'procesos.anular',
-            'consultas.estado_cuenta', 'consultas.recibos', 'informes', 'registro.empresas', 'utilidades',
+            'consultas.estado_cuenta', 'consultas.recibos', 'informes', 'solvencias', 'registro.empresas', 'utilidades',
         ],
         User::ROL_COLECTURIA => [
-            'sidebar.inicio', 'movimientos.abonos', 'consultas.estado_cuenta', 'consultas.recibos', 'informes',
+            'sidebar.inicio', 'movimientos.abonos', 'consultas.estado_cuenta', 'consultas.recibos', 'informes', 'solvencias',
         ],
         // EMPRESAS.EXE: captura masiva, traspasos, bases imponibles, bajas, fichas e informes del registro
         User::ROL_REGISTRO => ['registro.empresas'],

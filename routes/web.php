@@ -126,6 +126,7 @@ Route::middleware(['auth', 'activo'])->prefix('pdf')->name('pdf.')->controller(P
     Route::get('recibo/{recibo}', 'recibo')->name('recibo');
     Route::get('estado-cuenta', 'estadoCuenta')->name('estado-cuenta');
     Route::get('mandamiento', 'mandamiento')->name('mandamiento');
+    Route::get('solvencia/{solvencia}', 'solvencia')->name('solvencia');
     Route::get('avisos', 'avisos')->name('avisos');
     Route::get('informe/{informe}', 'informe')->name('informe');
     Route::get('ficha-empresa', 'fichaEmpresa')->name('ficha-empresa');

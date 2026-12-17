@@ -8,6 +8,7 @@ use App\Models\Contribuyente;
 use App\Models\Inmueble;
 use App\Models\Parametro;
 use App\Models\Recibo;
+use App\Models\Solvencia;
 use App\Services\AvisoService;
 use App\Services\CalculadoraCuenta;
 use App\Services\CuentaService;
@@ -91,6 +92,23 @@ class PdfController extends Controller
             'actual' => $bloque($lineas->filter(fn ($l) => $l['cargo']->fecha_tributo->year >= $fecha->year)),
             'tituloDoc' => 'MANDAMIENTO DE PAGO: TASAS — '.mb_strtoupper(Sistema::nombre($c->sistema)),
         ], 'mandamiento-'.$c->codigo);
+    }
+
+    /** Solvencia municipal o constancia (Solvencias y constancias → Imprimir). */
+    public function solvencia(Request $request, Solvencia $solvencia)
+    {
+        abort_unless($request->user()->can('solvencias'), 403);
+        $solvencia->load('usuario');
+        $f = $solvencia->fecha;
+        $dia = $f->day === 1 ? 'AL PRIMER DÍA' : 'A LOS '.NumeroALetras::convertir($f->day).' DÍAS';
+        $dado = 'EN EL '.mb_strtoupper(config('texis.distrito')).', '.$dia.' DEL MES DE '.mb_strtoupper($f->locale('es')->monthName)
+            .' DE '.NumeroALetras::convertir($f->year);
+
+        return $this->pdf('pdf.solvencia', [
+            's' => $solvencia, 'dado' => $dado,
+            'sinEncabezado' => (bool) config('texis.solvencia.membrete'),
+            'margen' => config('texis.solvencia.membrete') ? '45mm 22mm 16mm 22mm' : '16mm 22mm 16mm 22mm',
+        ], $solvencia->folio);
     }
 
     /** Ficha de empresa (EMPRESAS.EXE → Especiales → Ficha de empresa / ficha por lote): una o un rango de códigos. */
