@@ -34,6 +34,7 @@ class InformeService
         'pagan-tributo' => ['Contribuyentes que pagan un tributo', 'Contribuyentes', ['tributo']],
         'morosos' => ['Contribuyentes morosos', 'Contribuyentes', ['meses']],
         'inmuebles' => ['Inmuebles / empresas por código', 'Contribuyentes', ['zona']],
+        'duplicados' => ['Posibles duplicados (nombre, DUI, NIT, clave)', 'Contribuyentes', ['criterio']],
         // Ingresos
         'ingresos' => ['Estado de ingresos por tributo', 'Ingresos', ['desde', 'hasta']],
         'recibos' => ['Recibos abonados', 'Ingresos', ['desde', 'hasta']],
@@ -140,6 +141,96 @@ class InformeService
             'numericas' => [],
             'filas' => $filas->map(fn ($i) => [$i->zona, $i->clave, $i->contribuyente?->codigo, $i->contribuyente?->nombre, $i->nombre ?: $i->direccion])->all(),
             'totales' => [],
+        ];
+    }
+
+    /** Criterios del informe de posibles duplicados. */
+    public const CRITERIOS_DUPLICADOS = ['nombre' => 'Nombre', 'dui' => 'DUI', 'nit' => 'NIT', 'clave' => 'Clave / código'];
+
+    /**
+     * Contribuyentes que podrían ser la misma persona con dos o más cuentas corrientes:
+     * mismo nombre (sin importar mayúsculas, tildes, comas ni el orden de las palabras), mismo DUI, mismo NIT,
+     * o un mismo inmueble / empresa registrado bajo cuentas distintas. Sirve para revisar antes de congelar la numeración.
+     */
+    protected function duplicados(array $f): array
+    {
+        $criterio = array_key_exists($f['criterio'] ?? '', self::CRITERIOS_DUPLICADOS) ? $f['criterio'] : null;
+        $contribs = Contribuyente::delSistema()->withCount('inmuebles')->get()->keyBy('id');
+        $saldos = $this->pendientes();
+
+        $nombre = function (?string $v): ?string {
+            $palabras = preg_split('/\s+/', trim(preg_replace('/[^A-Z0-9 ]/', ' ', strtoupper(\Illuminate\Support\Str::ascii((string) $v)))), -1, PREG_SPLIT_NO_EMPTY);
+            sort($palabras);
+
+            return $palabras ? implode(' ', $palabras) : null;
+        };
+        $documento = function (?string $v): ?string {
+            $d = preg_replace('/\D/', '', (string) $v);
+
+            return strlen(ltrim($d, '0')) >= 6 && count(array_unique(str_split($d))) > 1 ? $d : null;
+        };
+
+        // grupo [criterio, valor mostrado] => ids de contribuyente
+        $grupos = [];
+        $agrupar = function (string $c, callable $llave, callable $mostrar) use ($contribs, &$grupos) {
+            $porLlave = [];
+            foreach ($contribs as $k) {
+                if (($l = $llave($k)) !== null) {
+                    $porLlave[$l][] = $k;
+                }
+            }
+            foreach ($porLlave as $lista) {
+                if (count($lista) > 1) {
+                    $grupos[] = [$c, $mostrar($lista[0]), array_map(fn ($k) => $k->id, $lista)];
+                }
+            }
+        };
+
+        if (! $criterio || $criterio === 'nombre') {
+            $agrupar('nombre', fn ($k) => $nombre($k->nombre), fn ($k) => $k->nombre);
+        }
+        if (! $criterio || $criterio === 'dui') {
+            $agrupar('dui', fn ($k) => $documento($k->dui), fn ($k) => $k->dui);
+        }
+        if (! $criterio || $criterio === 'nit') {
+            $agrupar('nit', fn ($k) => $documento($k->nit), fn ($k) => $k->nit);
+        }
+        if (! $criterio || $criterio === 'clave') {
+            $porClave = [];
+            foreach (Inmueble::delSistema()->get(['id', 'sistema', 'contribuyente_id', 'zona', 'sector', 'manzana', 'lote']) as $i) {
+                $crudo = $i->zona.$i->sector.$i->manzana.$i->lote;
+                if (trim(str_replace(['0', '/'], '', $crudo)) !== '' && isset($contribs[$i->contribuyente_id])) {
+                    $porClave[$i->clave][$i->contribuyente_id] = true;
+                }
+            }
+            foreach ($porClave as $clave => $ids) {
+                if (count($ids) > 1) {
+                    $grupos[] = ['clave', $clave, array_keys($ids)];
+                }
+            }
+        }
+
+        usort($grupos, fn ($a, $b) => [array_search($a[0], array_keys(self::CRITERIOS_DUPLICADOS)), $a[1]] <=> [array_search($b[0], array_keys(self::CRITERIOS_DUPLICADOS)), $b[1]]);
+
+        $filas = [];
+        foreach ($grupos as $n => [$c, $valor, $ids]) {
+            $lista = collect($ids)->map(fn ($id) => $contribs[$id])->sortBy('codigo');
+            foreach ($lista as $k) {
+                $filas[] = [
+                    $n + 1, self::CRITERIOS_DUPLICADOS[$c], $valor,
+                    $k->codigo, $k->nombre.($k->activo ? '' : ' (inactivo)'), $k->dui, $k->nit, $k->inmuebles_count,
+                    $k->fecha_ultimo_pago?->format('d/m/Y'), (float) ($saldos[$k->id]->saldo ?? 0),
+                ];
+            }
+        }
+
+        return [
+            'titulo' => 'POSIBLES DUPLICADOS'.($criterio ? ' POR '.mb_strtoupper(self::CRITERIOS_DUPLICADOS[$criterio]) : '').' — '.count($grupos).' GRUPOS',
+            'columnas' => ['Grupo', 'Coincide por', 'Valor', 'Cta. Cte.', 'Contribuyente', 'DUI', 'NIT', Sistema::esEmpresas() ? 'Empresas' : 'Inmuebles', 'Último pago', 'Saldo'],
+            'numericas' => [9], 'enteras' => [0, 7],
+            'filas' => $filas,
+            'totales' => [9],
+            'orientacion' => 'landscape',
         ];
     }
 

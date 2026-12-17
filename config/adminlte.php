@@ -178,6 +178,7 @@ return [
                 ['text' => 'Contribuyentes', 'icon' => 'far fa-circle', 'url' => $inf('Contribuyentes')],
                 ['text' => 'Ingresos', 'icon' => 'far fa-circle', 'url' => $inf('Ingresos')],
                 ['text' => 'Tributos', 'icon' => 'far fa-circle', 'url' => $inf('Tributos')],
+                ['text' => 'Posibles duplicados', 'icon' => 'far fa-circle', 'url' => 'admin/informes/duplicados'],
                 ['text' => 'Todos los informes', 'icon' => 'far fa-circle', 'route' => 'admin.informes.index'],
             ],
         ],

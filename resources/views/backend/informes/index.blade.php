@@ -47,6 +47,9 @@
                             <div class="col-md-4 form-group p-anio"><label>Año</label><input type="number" name="anio" class="form-control" value="{{ $hoy->year }}"></div>
                             <div class="col-md-4 form-group p-meses"><label>Meses pendientes (mínimo)</label><input type="number" name="meses" class="form-control" value="3" min="1"></div>
                             <div class="col-md-4 form-group p-zona"><label>Zona (vacío: todas)</label><input type="text" name="zona" class="form-control"></div>
+                            <div class="col-md-4 form-group p-criterio"><label>Coincide por</label>
+                                <select name="criterio" class="form-control"><option value="">Todos los criterios</option>@foreach (\App\Services\InformeService::CRITERIOS_DUPLICADOS as $k => $t)<option value="{{ $k }}">{{ $t }}</option>@endforeach</select>
+                            </div>
                             <div class="col-md-4 form-group p-mes"><label>Mes</label><input type="month" name="mes" class="form-control" value="{{ $hoy->format('Y-m') }}"></div>
                             <div class="col-md-8 form-group p-actividad"><label>Actividad económica (vacío: todas)</label>
                                 <select name="actividad" class="form-control"><option value="">Todas</option>@foreach ($actividades as $k => $t)<option value="{{ $k }}">{{ $t }}</option>@endforeach</select>
@@ -66,7 +69,7 @@
 @section('js')
     <script>
         $(function () {
-            const todos = ['desde', 'hasta', 'tributo', 'anio', 'meses', 'zona', 'mes', 'actividad'];
+            const todos = ['desde', 'hasta', 'tributo', 'anio', 'meses', 'zona', 'mes', 'actividad', 'criterio'];
             function mostrar($f) {
                 const ps = ($f.find('.sel-informe option:selected').data('params') || '').split(',');
                 todos.forEach(p => {
